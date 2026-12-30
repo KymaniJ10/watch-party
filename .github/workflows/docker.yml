@@ -3,6 +3,7 @@ name: Docker image
 # Publishing a release builds the image and puts it on GitHub's registry.
 # Changes to the Docker setup only get a test build.
 on:
+  workflow_dispatch: # test build, started by hand from the Actions tab
   release:
     types: [published]
   push:
