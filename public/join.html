@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14171c">
+<title>Join the watch party</title>
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/join.css">
+</head>
+<body>
+<main>
+  <img src="/icon.svg" alt="" width="64" height="64">
+  <h1 id="title">Join the watch party</h1>
+  <p id="lead">Watch together, in sync, right here in your browser.</p>
+  <form id="form" class="hidden" autocomplete="off">
+    <label for="name">Your name</label>
+    <input id="name" type="text" maxlength="30" required autocomplete="nickname" autocapitalize="words" enterkeyhint="go">
+    <p id="error" class="error" role="alert"></p>
+    <button id="go" type="submit">Join</button>
+    <p class="small">Others watching will see this name.</p>
+  </form>
+  <noscript><p>This page needs JavaScript to play the video.</p></noscript>
+</main>
+<script src="/join.js"></script>
+</body>
+</html>

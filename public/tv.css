@@ -1,0 +1,266 @@
+/* Sizes are rem: tv.js sets the root size to suit the screen (phone, desktop, or a TV across the room).
+   Old TV browsers have no flex gap, inset or min()/max(), so those are avoided or have a fallback. */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #000; color: #f2f0ea; overflow: hidden;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+html { font-size: 16px; }
+body { position: fixed; top: 0; left: 0; width: 100%; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -ms-touch-action: manipulation; touch-action: manipulation; }
+/* Pinned to all four edges rather than 100vh, which is taller than the screen on iPhones. */
+.stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: #000; overflow: hidden; }
+.quiet { cursor: none; }
+video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; object-fit: contain; }
+.filled video { object-fit: cover; }
+video::-webkit-media-controls { display: none !important; }
+.tap { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.hidden { display: none !important; }
+.i { width: 1.6rem; height: 1.6rem; display: block; fill: currentColor; pointer-events: none; }
+h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 600; margin: 0 0 1.2rem; }
+h2 { font-size: 1.1rem; margin: 0; font-weight: 600; }
+p { font-size: 1.1rem; line-height: 1.45; color: #c3c6cc; margin: 0; }
+a { color: #ffc95c; }
+
+/* ---- buttons ---- */
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+  -ms-touch-action: manipulation; touch-action: manipulation; }
+.ib { width: 2.9rem; height: 2.9rem; min-width: 44px; min-height: 44px; border-radius: 50%; color: #fff;
+  display: -webkit-inline-flex; display: inline-flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center; position: relative;
+  -webkit-flex: none; flex: none; text-decoration: none; }
+.ib:active, .pill:active { background: rgba(255, 255, 255, 0.22); }
+.ib.on { color: #ffc95c; }
+.big { width: 3.8rem; height: 3.8rem; }
+.big .i { width: 2.7rem; height: 2.7rem; }
+.big span { position: absolute; left: 0; right: 0; top: 50%; margin-top: -0.28rem; text-align: center;
+  font-size: 0.72rem; line-height: 1; font-weight: 700; pointer-events: none; }
+.flip { -webkit-transform: scaleX(-1); transform: scaleX(-1); }
+.huge { width: 5rem; height: 5rem; margin: 0 1.6rem; background: rgba(0, 0, 0, 0.45); }
+.huge .i { width: 3.2rem; height: 3.2rem; }
+.pill { min-height: 44px; height: 2.5rem; padding: 0 1rem; border-radius: 1.4rem; font-size: 0.95rem; font-weight: 600;
+  background: rgba(255, 255, 255, 0.14); color: #fff; white-space: nowrap; }
+.pill.solid, .cta { background: #ffc95c; color: #14171c; }
+.cta { font-size: 1.35rem; font-weight: 600; padding: 0.9rem 2rem; border-radius: 0.8rem; min-height: 52px; }
+/* Remote or keyboard: the focused control has to be obvious from the sofa. */
+:focus { outline: none; }
+.keys button:focus, .keys a:focus, .keys .slider:focus { outline: 0.2rem solid #fff; outline-offset: 0.15rem; }
+.keys .ib:focus { background: rgba(255, 255, 255, 0.24); }
+
+/* ---- overlay ---- */
+.ui { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; opacity: 1;
+  -webkit-transition: opacity 0.2s; transition: opacity 0.2s; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.ui.off { opacity: 0; visibility: hidden; -webkit-transition: opacity 0.25s, visibility 0s 0.25s; transition: opacity 0.25s, visibility 0s 0.25s; }
+.ui.off * { pointer-events: none !important; }
+.top, .bottom { position: absolute; left: 0; right: 0; pointer-events: auto; }
+.top { top: 0; padding: 0.6rem 0.8rem 2.4rem; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  background: -webkit-linear-gradient(top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0)); background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0)); }
+.bottom { bottom: 0; padding: 2.4rem 0.8rem 0.5rem;
+  background: -webkit-linear-gradient(bottom, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0)); background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0)); }
+@supports (padding: max(1px, 2px)) {
+  .top { padding: calc(0.6rem + env(safe-area-inset-top)) max(0.8rem, env(safe-area-inset-right)) 2.4rem max(0.8rem, env(safe-area-inset-left)); }
+  .bottom { padding: 2.4rem max(0.8rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.8rem, env(safe-area-inset-left)); }
+}
+.titles { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; padding: 0 0.5rem; }
+.title { font-size: 1.05rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status { font-size: 0.85rem; color: #d2d4d9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mid { position: absolute; left: 0; right: 0; top: 50%; height: 5rem; margin-top: -2.5rem; display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+.mid button { pointer-events: auto; }
+.paused .i-pause, .i-play, .i-mute, .i-unfull, .muted .i-vol, .isfull .i-full { display: none; }
+.paused .i-play, .muted .i-mute, .isfull .i-unfull { display: block; }
+.row, .seek-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.gap { -webkit-flex: 1 1 0%; flex: 1 1 0%; }
+.time { font-size: 0.85rem; min-width: 3.2rem; padding: 0 0.3rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---- sliders ---- */
+.slider { position: relative; height: 44px; -webkit-flex: 1 1 0%; flex: 1 1 0%; margin: 0 0.4rem; cursor: pointer;
+  -ms-touch-action: none; touch-action: none; border-radius: 0.5rem; }
+.slider.vol { -webkit-flex: 0 1 7rem; flex: 0 1 7rem; min-width: 4rem; }
+.track { position: absolute; left: 0; right: 0; top: 50%; height: 0.28rem; margin-top: -0.14rem; border-radius: 0.2rem;
+  background: rgba(255, 255, 255, 0.32); pointer-events: none; }
+.done { height: 100%; width: 0; border-radius: 0.2rem; background: #ffc95c; }
+.knob { position: absolute; top: 50%; left: 0; width: 1rem; height: 1rem; margin: -0.5rem 0 0 -0.5rem; border-radius: 50%; background: #ffc95c; }
+.vol .done, .vol .knob { background: #fff; }
+.slider.drag .track { height: 0.44rem; margin-top: -0.22rem; }
+.slider.drag .knob { width: 1.3rem; height: 1.3rem; margin: -0.65rem 0 0 -0.65rem; }
+.slider.ro { cursor: default; }
+.slider.ro .knob { display: none; }
+.bubble { position: absolute; bottom: 2.7rem; -webkit-transform: translateX(-50%); transform: translateX(-50%); padding: 0.3rem 0.6rem;
+  font-size: 1rem; font-weight: 600; border-radius: 0.4rem; background: #14171c; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+
+/* ---- skip flash ---- */
+.skip { position: absolute; top: 0; bottom: 0; width: 34%; padding-bottom: 9rem; opacity: 0; pointer-events: none; font-size: 1.4rem; font-weight: 700;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.13); -webkit-transition: opacity 0.35s; transition: opacity 0.35s; }
+.skip.on { opacity: 1; -webkit-transition: none; transition: none; }
+.skip-l { left: 0; border-radius: 0 50% 50% 0; }
+.skip-r { right: 0; border-radius: 50% 0 0 50%; }
+
+/* ---- subtitles ---- */
+.subs { position: absolute; left: 4%; right: 4%; bottom: 5%; text-align: center; pointer-events: none; color: #fff;
+  font-weight: 600; line-height: 1.3; white-space: pre-line;
+  text-shadow: 0 0 0.12em #000, 0 0 0.12em #000, 0.05em 0.05em 0.1em #000, -0.05em -0.05em 0.1em #000; }
+.subs div { margin-top: 0.15em; }
+
+/* ---- full-page screens ---- */
+.screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #14171c;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center; }
+.clock { position: absolute; top: 2rem; right: 2.4rem; font-size: 1.4rem; color: #a9adb5; font-variant-numeric: tabular-nums; }
+.home2 { position: absolute; top: 0.8rem; left: 0.8rem; }
+@supports (padding: max(1px, 2px)) {
+  .home2 { top: calc(0.8rem + env(safe-area-inset-top)); left: max(0.8rem, env(safe-area-inset-left)); }
+  .clock { top: calc(1.6rem + env(safe-area-inset-top)); right: max(1.8rem, env(safe-area-inset-right)); }
+}
+.panel { text-align: center; padding: 0 1.6rem; max-width: 100%; }
+#pair { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+.pair-text { max-width: 34rem; }
+.code { font-size: 15vmin; font-weight: 700; letter-spacing: 0.06em; margin: 1rem 0 0 0.06em; color: #ffc95c; line-height: 1.1; white-space: nowrap;
+  font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text; }
+.signin { margin-top: 1.6rem; }
+.signin a { display: inline-block; padding: 0.7rem; }
+.qr { margin-left: 4rem; }
+.qr canvas { width: 32vmin; height: 32vmin; border-radius: 0.6rem; display: block; margin: 0 auto 0.8rem; }
+.touch .qr { display: none; } /* a phone can't scan its own screen */
+
+/* ---- sheets ---- */
+.sheet { position: absolute; right: 0; top: 0; bottom: 0; width: 24rem; max-width: 100%; background: #1b1f26;
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; box-shadow: 0 0 2rem rgba(0, 0, 0, 0.6); }
+.sheet-head { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between;
+  padding: 0.6rem 0.6rem 0.4rem 1.2rem; -webkit-flex: none; flex: none; }
+.sheet-body { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 0 1.2rem 1.2rem; }
+@media (orientation: portrait) and (max-width: 700px) {
+  .sheet { top: auto; left: 0; width: 100%; max-height: 72%; border-radius: 1rem 1rem 0 0; }
+}
+@supports (padding: max(1px, 2px)) {
+  .sheet-body { padding-bottom: calc(1.2rem + env(safe-area-inset-bottom)); }
+  .sheet { padding-right: env(safe-area-inset-right); }
+  .sheet-head { padding-top: calc(0.6rem + env(safe-area-inset-top)); }
+}
+@media (orientation: portrait) and (max-width: 700px) { .sheet-head { padding-top: 0.6rem; } }
+.sheet h3 { font-size: 0.85rem; font-weight: 600; color: #a9adb5; margin: 1.1rem 0 0.4rem; }
+.opt { display: block; width: 100%; min-height: 46px; padding: 0.6rem 0.9rem; margin: 0 0 0.3rem; text-align: left; font-size: 1rem;
+  border-radius: 0.6rem; background: rgba(255, 255, 255, 0.06); overflow: hidden; text-overflow: ellipsis; }
+.opt.sel { background: #ffc95c; color: #14171c; font-weight: 600; }
+.seg { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.seg .opt { -webkit-flex: 1 1 0%; flex: 1 1 0%; text-align: center; margin-right: 0.4rem; padding-left: 0.4rem; padding-right: 0.4rem; }
+.seg .opt:last-child { margin-right: 0; }
+.seg .val { -webkit-flex: 1.4 1 0%; flex: 1.4 1 0%; text-align: center; font-size: 0.95rem; padding-right: 0.4rem; }
+.sheet p { font-size: 0.95rem; }
+
+/* ---- messages ---- */
+.toast { position: absolute; left: 50%; top: 5.4rem; max-width: 86%; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  padding: 0.6rem 1.1rem; font-size: 1rem; background: #14171c; background: rgba(20, 23, 28, 0.9); border-radius: 0.6rem; text-align: center; pointer-events: none; }
+.upnext { position: absolute; right: 1.6rem; bottom: 8rem; max-width: 92%; padding: 0.9rem 1rem; border-radius: 0.8rem; background: #1b1f26;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; box-shadow: 0 0.3rem 1.6rem rgba(0, 0, 0, 0.6); }
+.up-text { min-width: 0; max-width: 20rem; margin-right: 1rem; }
+.upnext .pill { margin-left: 0.5rem; -webkit-flex: none; flex: none; }
+@media (max-width: 600px) {
+  .upnext { right: 4%; left: 4%; max-width: none; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+  .up-text { -webkit-flex: 1 0 100%; flex: 1 0 100%; max-width: 100%; margin: 0 0 0.7rem; }
+  .upnext .pill { -webkit-flex: 1 1 0%; flex: 1 1 0%; }
+  .upnext #upNow { margin-left: 0; }
+}
+.identify { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #ffc95c; color: #14171c; font-size: 13vmin; font-weight: 700; text-align: center;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; padding: 5%; }
+
+/* Narrow phones: keep every button on one row. */
+@media (max-width: 480px) { .row .pill { padding: 0 0.7rem; font-size: 0.88rem; } .big { margin: 0; } .huge { margin: 0 1.2rem; } .bottom { padding-left: 0.4rem; padding-right: 0.4rem; } }
+/* Phone on its side: little height, so tuck things in. */
+@media (max-height: 430px) { .bottom { padding-top: 1.4rem; } .top { padding-bottom: 1.4rem; } .upnext { bottom: auto; top: 3.9rem; padding: 0.5rem 0.8rem; } .toast { top: 4.2rem; } h1 { font-size: 1.5rem; margin-bottom: 0.8rem; } }
+
+/* ---- reactions ---- */
+.floats, .chatter { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; }
+.float { position: absolute; right: 4%; bottom: 24%; text-align: center; opacity: 0;
+  -webkit-animation: rise 3.3s linear; animation: rise 3.3s linear; will-change: transform, opacity; }
+.face { display: block; font-size: 2.6rem; line-height: 1.15; }
+.by { display: block; max-width: 7rem; font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 0.25rem #000, 0 0 0.25rem #000; }
+@-webkit-keyframes rise { 0% { opacity: 0; -webkit-transform: translateY(1rem) scale(0.6); } 8% { opacity: 1; -webkit-transform: translateY(0) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; -webkit-transform: translateY(-15rem) scale(1); } }
+@keyframes rise { 0% { opacity: 0; transform: translateY(1rem) scale(0.6); } 8% { opacity: 1; transform: translateY(0) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-15rem) scale(1); } }
+.tight .float { bottom: 4%; -webkit-animation-name: rise-low; animation-name: rise-low; }
+.tight .face { font-size: 1.9rem; }
+@-webkit-keyframes rise-low { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; -webkit-transform: translateY(-7rem); } }
+@keyframes rise-low { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-7rem); } }
+/* Reduced motion: they line up and stay put. */
+.float.calm { position: relative; float: right; right: auto; bottom: auto; margin: 4.5rem 0.8rem 0 0; opacity: 1; -webkit-animation: none; animation: none; }
+.tight .float.calm { margin-top: 3.4rem; }
+.face-btn { font-size: 1.6rem; line-height: 1; height: 44px; border-radius: 0.6rem; }
+.face-btn:active { background: rgba(255, 255, 255, 0.22); }
+.react-bar { position: absolute; left: 50%; bottom: 7%; -webkit-transform: translateX(-50%); transform: translateX(-50%); padding: 0.6rem; border-radius: 1rem;
+  background: #14171c; background: rgba(20, 23, 28, 0.9); white-space: nowrap; }
+.react-bar .face-btn { font-size: 2.3rem; width: 4rem; height: 4rem; margin: 0 0.15rem; }
+.keys .react-bar .face-btn:focus { background: rgba(255, 255, 255, 0.24); outline-offset: 0; }
+
+/* ---- chat over the picture ---- */
+.chatter { top: auto; right: auto; bottom: 26%; left: 0.8rem; width: 23rem; max-width: 62%; }
+@supports (padding: max(1px, 2px)) { .chatter { left: max(0.8rem, env(safe-area-inset-left)); } }
+.pop { display: table; max-width: 100%; margin-top: 0.4rem; padding: 0.4rem 0.75rem; border-radius: 0.7rem; background: #14171c; background: rgba(20, 23, 28, 0.82);
+  font-size: 1rem; line-height: 1.35; word-wrap: break-word; overflow-wrap: anywhere; }
+.pop b { margin-right: 0.45rem; }
+.pop span { display: inline; }
+b.host { color: #ffc95c; }
+
+/* ---- chat panel: tv.js places it beside or below the picture ---- */
+.chat { position: fixed; background: #14171c; overflow: hidden; cursor: auto;
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+.chat-side .chat { border-left: 1px solid #2b3038; }
+.chat-head { -webkit-flex: none; flex: none; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 0.3rem 0.3rem 0 1rem; }
+.chat-who { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; margin-left: 0.7rem; font-size: 0.9rem; color: #a9adb5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-mid { position: relative; -webkit-flex: 1 1 0%; flex: 1 1 0%; min-height: 0; }
+.chat-log { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 0 1rem 0.6rem; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  -ms-touch-action: pan-y; touch-action: pan-y; -webkit-user-select: text; user-select: text; }
+.msg { margin-top: 0.75rem; }
+.msg-head { font-size: 0.85rem; line-height: 1.3; }
+.msg-head b { font-weight: 600; }
+.tag { margin-left: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 0.3rem; font-size: 0.75rem; background: rgba(255, 255, 255, 0.14); }
+.at { margin-left: 0.5rem; color: #a9adb5; font-size: 0.8rem; }
+.msg-text { font-size: 1rem; line-height: 1.4; color: #e4e3df; word-wrap: break-word; overflow-wrap: anywhere; }
+.none { margin-top: 1rem; font-size: 0.95rem; color: #a9adb5; }
+.chat-new { position: absolute; bottom: 0.5rem; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+.chat-note { -webkit-flex: none; flex: none; padding: 0.4rem 1rem; font-size: 0.9rem; color: #ffc95c; }
+.chat-reacts { -webkit-flex: none; flex: none; display: -webkit-flex; display: flex; padding: 0.2rem 0.6rem; }
+.chat-reacts .face-btn { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; }
+.chat-form { -webkit-flex: none; flex: none; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin: 0; padding: 0.3rem 0.4rem 0.5rem 0.8rem; }
+/* Never under 16px, or iPhones zoom the page in. */
+.chat-form input, .field { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; height: 44px; padding: 0 1rem; border: 1px solid #434a55; border-radius: 22px; background: #22262e; color: #f2f0ea;
+  font: inherit; font-size: 16px; font-size: calc(16px + 0.0001rem); -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; }
+.chat-form input:focus { border-color: #ffc95c; }
+.chat-form input::placeholder { color: #a9adb5; }
+.send { color: #ffc95c; }
+@supports (padding: max(1px, 2px)) {
+  .chat-side .chat { padding-right: env(safe-area-inset-right); }
+  .chat-form { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+  .typing .chat-form { padding-bottom: 0.5rem; }
+  .safe { padding-top: env(safe-area-inset-top); }
+  .chat-below .stage .top { padding-top: 0.2rem; }
+  .chat-below .stage .bottom { padding-bottom: 0.2rem; }
+  .chat-side .stage .top { padding-right: 0.8rem; }
+  .chat-side .stage .bottom { padding-right: 0.8rem; }
+}
+.safe { position: absolute; width: 0; height: 0; visibility: hidden; }
+/* A phone on its side with the keyboard up has very little left. */
+@media (max-height: 430px) { .typing .chat-reacts, .typing .chat-head, .typing .mid, .typing .seek-row { display: none; } }
+.dot { display: none; position: absolute; top: 0.35rem; right: 0.35rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #ffc95c; }
+.news .dot { display: block; }
+.pill .dot { position: static; margin-left: 0.5rem; }
+.pill.news .dot { display: inline-block; }
+/* Little picture above the chat: smaller buttons, no overlap. */
+.tight .top { padding-bottom: 0.6rem; }
+.tight .bottom { padding-top: 0.2rem; }
+.tight .huge { width: 3.4rem; height: 3.4rem; }
+.tight .huge .i { width: 2.2rem; height: 2.2rem; }
+.tight .mid { height: 3.4rem; margin-top: -2.2rem; }
+.tight .big { width: 3rem; height: 3rem; }
+.tight .big .i { width: 2.1rem; height: 2.1rem; }
+.tight .big span { font-size: 0.6rem; margin-top: -0.22rem; }
+.tight .toast { top: 3.4rem; font-size: 0.9rem; padding: 0.4rem 0.8rem; }
+.tight .upnext { top: auto; bottom: 0.5rem; padding: 0.5rem 0.8rem; }
+.tight h1 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+.tight .clock { display: none; }
+
+.who { margin-top: 1.2rem; color: #a9adb5; }
+#idleChat { margin-top: 1.4rem; }
+.sheet .hint { margin: 0.5rem 0 0; color: #a9adb5; }
+@media (max-width: 480px) { #resync { display: none; } } /* it is in the settings sheet too */

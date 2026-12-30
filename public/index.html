@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14161a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Watch party">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Watch party</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+
+<main id="login" class="login" hidden>
+  <form id="login-form" class="card">
+    <h1>Watch party</h1>
+    <p class="note" id="login-pair" hidden>Sign in to add the TV you scanned.</p>
+    <label for="login-pw">Password</label>
+    <input id="login-pw" type="password" autocomplete="current-password" required>
+    <p class="error" id="login-error" role="alert"></p>
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-home" aria-controls="home" data-tab="home" data-icon="home">Home</button>
+    <button role="tab" id="tab-live" aria-controls="live" data-tab="live" data-icon="live">Live</button>
+    <button role="tab" id="tab-vod" aria-controls="vod" data-tab="vod" data-icon="film">Movies &amp; TV</button>
+    <button role="tab" id="tab-tvs" aria-controls="tvs" data-tab="tvs" data-icon="tv">Screens</button>
+    <button role="tab" id="tab-chat" aria-controls="chat" data-tab="chat" data-icon="chat">Chat<span id="unread" class="unread" hidden></span></button>
+  </nav>
+  <p id="offline" class="offline" role="status" hidden>Lost connection to the server. Reconnecting…</p>
+
+  <main>
+    <section id="home" role="tabpanel" aria-labelledby="tab-home" hidden>
+      <div id="setup" class="card" hidden>
+        <h2>Add your own sources</h2>
+        <p>Watch Party comes with no channels, films or shows. Still to add:</p>
+        <ul>
+          <li id="need-xtream"><b>Live TV:</b> your Xtream server, as <code>XTREAM_URL</code></li>
+          <li id="need-catalog"><b>Films and shows to browse:</b> a Stremio metadata addon, as <code>CATALOG_ADDONS</code></li>
+          <li id="need-stream"><b>Something to play them from:</b> a Stremio stream addon, as <code>STREAM_ADDONS</code></li>
+        </ul>
+        <p class="note">Put them in the <code>.env</code> file on your server, then run <code>docker compose up -d</code>. You only need the ones you'll use.</p>
+        <p class="note">Only add media you have permission to use and share.</p>
+        <button id="setup-hide" class="quiet">Don't show this again</button>
+      </div>
+      <p class="note" id="home-empty" hidden>Channels, films and shows you play will appear here. Start with Live or Movies &amp; TV.</p>
+      <div id="home-history" class="block" hidden>
+        <h2>Continue watching</h2>
+        <ul id="history" class="rows"></ul>
+        <button id="history-more" class="quiet" hidden>Show all</button>
+      </div>
+      <div id="home-queue" class="block" hidden>
+        <div class="block-head"><h2>Up next</h2><button id="queue-clear" class="quiet">Clear</button></div>
+        <ul id="queue" class="rows"></ul>
+      </div>
+      <div id="home-favs" class="block" hidden><h2>Favourite channels</h2><ul id="favs" class="channels"></ul></div>
+      <div id="home-recent" class="block" hidden><h2>Recent channels</h2><ul id="recent" class="channels"></ul></div>
+      <p class="account"><button id="logout" class="quiet">Sign out</button></p>
+    </section>
+
+    <section id="live" role="tabpanel" aria-labelledby="tab-live" hidden>
+      <form id="xt-form" class="card narrow" hidden>
+        <h2>Sign in to Xtream</h2>
+        <label for="xt-user">Username</label>
+        <input id="xt-user" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <label for="xt-pass">Password</label>
+        <input id="xt-pass" type="password" autocomplete="off" required>
+        <p class="error" id="xt-error" role="alert"></p>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <div id="live-body" hidden>
+        <div class="filters">
+          <input id="live-q" type="search" placeholder="Search channels" aria-label="Search channels">
+          <select id="live-cat" aria-label="Category"></select>
+        </div>
+        <p class="note" id="live-note" role="status"></p>
+        <ul id="channels" class="channels"></ul>
+        <p class="account"><span id="xt-who"></span> <button id="xt-logout" class="quiet">Sign out of Xtream</button></p>
+      </div>
+      <details id="xt-settings" class="narrow" hidden>
+        <summary>Connection settings</summary>
+        <form id="ua-form">
+          <label for="ua">User agent sent to your Xtream server</label>
+          <input id="ua" maxlength="200" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="ua-help ua-error">
+          <p class="error" id="ua-error" role="alert"></p>
+          <p class="dim" id="ua-help">Applies from the next channel you play.</p>
+          <button class="primary" type="submit">Save</button>
+          <button id="ua-reset" type="button">Reset to default</button>
+        </form>
+      </details>
+    </section>
+
+    <section id="vod" role="tabpanel" aria-labelledby="tab-vod" hidden>
+      <div id="browse">
+        <div class="filters">
+          <input id="vod-q" type="search" placeholder="Search movies and shows" aria-label="Search movies and shows">
+          <select id="vod-cat" aria-label="Catalog"></select>
+          <select id="vod-genre" aria-label="Genre" hidden></select>
+        </div>
+        <p class="note" id="vod-note" role="status"></p>
+        <ul id="grid" class="grid"></ul>
+        <button id="more" hidden>Load more</button>
+      </div>
+      <div id="detail" hidden></div>
+    </section>
+
+    <section id="tvs" role="tabpanel" aria-labelledby="tab-tvs" hidden>
+      <div id="net" class="card net">
+        <h2>Connection</h2>
+        <p class="sr" id="net-text"></p>
+        <div id="flow" class="flow" aria-hidden="true"><svg id="wires"></svg></div>
+        <ul id="net-key" class="net-key" aria-hidden="true">
+          <li><i class="key in"></i>Coming in</li><li><i class="key out"></i>Going out</li><li id="key-low" hidden><i class="key low"></i>Data saver</li>
+        </ul>
+        <dl class="figures">
+          <div><dt><span id="in-label">Coming in from your sources</span></dt><dd id="in-now">–</dd><dd class="dim" id="in-total"></dd></div>
+          <div><dt>Going out to screens and guests</dt><dd id="out-now">–</dd><dd class="dim" id="out-total"></dd></div>
+        </dl>
+        <details id="net-more">
+          <summary>Graph, totals and people</summary>
+          <h3 id="graph-title">Speed over the last 10 minutes</h3>
+          <div id="graph" class="graph" role="group" aria-labelledby="graph-title"></div>
+          <details id="graph-table"><summary>Show as a table</summary>
+            <table><thead><tr><th scope="col">Minutes ago</th><th scope="col">Coming in</th><th scope="col">Going out</th></tr></thead><tbody id="graph-rows"></tbody></table>
+          </details>
+          <h3 id="month-title">This month</h3>
+          <p id="month"></p>
+          <h3>People connected</h3>
+          <ul id="net-people" class="net-people"><li class="dim">Measuring…</li></ul>
+        </details>
+      </div>
+      <div class="cols">
+      <div>
+      <h2>Your TVs</h2>
+      <p class="note" id="tvs-note">No TVs added yet.</p>
+      <ul id="tv-list" class="tv-list"></ul>
+      <form id="pair" class="card">
+        <h2>Add a TV</h2>
+        <p>Open <strong id="tv-url"></strong> in the TV's web browser, then type the code it shows.</p>
+        <div class="row">
+          <div><label for="pair-code">Code</label>
+            <input id="pair-code" inputmode="numeric" autocomplete="off" pattern="[0-9 ]{6,7}" maxlength="7" title="The 6 digits shown on the TV" required></div>
+          <div class="grow"><label for="pair-name">Name</label>
+            <input id="pair-name" maxlength="40" placeholder="Living room" required></div>
+        </div>
+        <p class="error" id="pair-error" role="alert"></p>
+        <button class="primary" type="submit">Add TV</button>
+      </form>
+      </div>
+      <div>
+      <div id="guests" class="card">
+        <h2>Guests</h2>
+        <p>Send friends a link to watch and chat. They can't control anything.</p>
+        <p class="warn" id="guest-warn" hidden></p>
+        <div id="guest-new" class="guest-new" role="group" aria-label="New guest link" hidden>
+          <label for="guest-link">Your new link</label>
+          <input id="guest-link" readonly>
+          <p class="dim">Copy it now: it's shown only this once. If you lose it, make another.</p>
+          <div class="btns"><button id="guest-share" type="button" class="primary" hidden>Share</button><button id="guest-copy" type="button">Copy link</button><button id="guest-done" type="button" class="quiet">Done</button></div>
+        </div>
+        <ul id="guest-list" class="guest-list"></ul>
+        <form id="guest-form">
+          <label for="guest-label">Who is it for?</label>
+          <input id="guest-label" maxlength="40" placeholder="Friends" autocomplete="off">
+          <div class="row">
+            <div class="grow"><label for="guest-hours">Works for</label>
+              <select id="guest-hours"><option value="3">3 hours</option><option value="24" selected>1 day</option><option value="72">3 days</option><option value="168">1 week</option><option value="720">30 days</option></select></div>
+            <div class="grow"><label for="guest-max">Up to</label>
+              <select id="guest-max"><option value="1">1 person</option><option value="2">2 people</option><option value="5" selected>5 people</option><option value="10">10 people</option><option value="20">20 people</option></select></div>
+          </div>
+          <p class="error" id="guest-error" role="alert"></p>
+          <button class="primary" type="submit">Create link</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Watch on this device</h2>
+        <p>To share your screen in a call, open this on a computer and share that window with sound.</p>
+        <a class="button" id="share" href="/tv" target="_blank" rel="noopener">Open watch window</a>
+      </div>
+      </div>
+      </div>
+    </section>
+
+    <section id="chat" class="chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+      <p class="note" id="chat-note"></p>
+      <ul id="chat-list" class="chat-list" role="log" aria-label="Messages" tabindex="0"></ul>
+      <div id="chat-box">
+        <p class="burst dim" id="burst"></p>
+        <div id="reacts" class="reacts" role="group" aria-label="Send a reaction"></div>
+        <form id="chat-form" class="compose">
+          <input id="chat-text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Message everyone" aria-label="Message everyone">
+          <button class="primary" type="submit">Send</button>
+        </form>
+        <p class="error" id="chat-error" role="alert"></p>
+      </div>
+      <details id="chat-settings">
+        <summary>Chat settings</summary>
+        <label class="switch"><input type="checkbox" role="switch" id="set-chat"><span>Chat and reactions for everyone</span></label>
+        <form id="host-form"><label for="host-name">Your name in chat</label>
+          <div class="compose"><input id="host-name" maxlength="30" autocomplete="off" required><button type="submit">Save</button></div>
+          <p class="error" id="host-error" role="alert"></p></form>
+        <button id="chat-clear" type="button">Clear all messages</button>
+      </details>
+    </section>
+  </main>
+
+  <aside id="now" aria-label="Now playing">
+    <div id="now-line" class="now-line"><i></i></div>
+    <div class="countdown" id="bar-next" hidden></div>
+    <div class="now-top">
+      <button id="expand" class="now-text" aria-haspopup="dialog">
+        <span id="now-title">Nothing playing</span>
+        <span id="now-status">Choose a channel, movie or show.</span>
+      </button>
+      <button id="bar-back" class="round wide" data-icon="back" data-skip="-10" aria-label="Back 10 seconds" hidden></button>
+      <button id="bar-toggle" class="round primary" hidden></button>
+      <button id="bar-fwd" class="round wide" data-icon="fwd" data-skip="10" aria-label="Forward 10 seconds" hidden></button>
+      <button id="bar-open" class="round" data-icon="up" aria-label="More controls" aria-haspopup="dialog" hidden></button>
+    </div>
+  </aside>
+</div>
+
+<dialog id="panel" aria-labelledby="p-title">
+  <div class="p-head">
+    <div><h2 id="p-title"></h2><p class="dim" id="p-status" role="status"></p></div>
+    <button id="p-close" class="round" data-icon="down" aria-label="Close"></button>
+  </div>
+  <p class="error" id="p-error" role="alert" hidden></p>
+  <div class="countdown" id="panel-next" hidden></div>
+
+  <div id="p-transport">
+    <div class="seek">
+      <input type="range" id="seek" aria-label="Position" min="0" max="1" step="1" value="0">
+      <div><span id="t-pos">0:00</span><span id="t-end">0:00</span></div>
+    </div>
+    <div class="transport">
+      <button data-skip="-30" aria-label="Back 30 seconds">−30</button>
+      <button data-skip="-10" aria-label="Back 10 seconds">−10</button>
+      <button id="toggle" class="primary big"></button>
+      <button data-skip="10" aria-label="Forward 10 seconds">+10</button>
+      <button data-skip="30" aria-label="Forward 30 seconds">+30</button>
+    </div>
+  </div>
+  <div class="p-actions">
+    <button id="golive">Go to live</button>
+    <button id="next">Play next</button>
+    <button id="stop">Stop</button>
+  </div>
+
+  <div class="p-fields">
+    <div id="f-audio"><label for="audio">Audio</label><select id="audio"></select></div>
+    <div id="f-subs"><label for="subs">Subtitles</label><select id="subs"></select>
+      <div id="sub-timing" class="stepper" role="group" aria-label="Subtitle timing">
+        <button id="sub-less" aria-label="Subtitles earlier">−</button>
+        <span id="sub-text" role="status"></span>
+        <button id="sub-more" aria-label="Subtitles later">+</button>
+        <button id="sub-reset" class="quiet">Reset</button>
+      </div>
+    </div>
+    <div id="f-sleep"><label for="sleep">Sleep timer</label><select id="sleep"></select></div>
+  </div>
+
+  <div id="f-volume" hidden><h3>TV volume</h3><ul id="p-volume" class="vol-list"></ul></div>
+
+  <label class="switch"><input type="checkbox" role="switch" id="set-auto"><span>Play the next episode automatically</span></label>
+  <label class="switch"><input type="checkbox" role="switch" id="set-viewers"><span>Let paired TVs and phones pause and skip</span></label>
+  <label class="switch"><input type="checkbox" role="switch" id="set-low" aria-describedby="low-text"><span>Offer a data saver version<span class="dim" id="low-text"></span></span></label>
+  <a class="button wide-link" href="/tv" target="_blank" rel="noopener">Watch on this device</a>
+</dialog>
+
+<div id="toast" role="alert" hidden></div>
+</body>
+</html>

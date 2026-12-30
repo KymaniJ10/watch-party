@@ -1,0 +1,20 @@
+{
+  "name": "watch-party",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One stream, many TVs, kept in sync. Xtream live TV + Stremio addons.",
+  "license": "AGPL-3.0-only",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "hls.js": "^1.7.5",
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.23.4"
+  }
+}

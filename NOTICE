@@ -1,0 +1,31 @@
+Watch Party
+Copyright 2026 Watch Party contributors
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only).
+See LICENSE.
+
+The app uses the software below. Each part stays under its own licence.
+
+Installed from npm (licence texts come with each package in node_modules):
+
+  hls.js             Apache-2.0   https://github.com/video-dev/hls.js
+                     Copyright (c) 2017 Dailymotion
+                     Copyright (c) 2013-2015 Brightcove
+  ws                 MIT          https://github.com/websockets/ws
+                     Copyright (c) 2011 Einar Otto Stangvik
+                     Copyright (c) 2013 Arnout Kazemier and contributors
+                     Copyright (c) 2016 Luigi Pinca and contributors
+  qrcode-generator   MIT          https://github.com/kazuhikoarase/qrcode-generator
+                     Copyright (c) 2009 Kazuhiko Arase
+
+Included in the Docker image, and run as separate programs:
+
+  FFmpeg             GPL (Debian's build)   https://ffmpeg.org
+  Node.js            MIT and others         https://nodejs.org
+  tini               MIT                    https://github.com/krallin/tini
+  Debian packages    various                https://www.debian.org
+
+Licence details for the Debian packages are in /usr/share/doc inside the image,
+and their source code is available from https://sources.debian.org.
+
+Stremio, Xtream and other names belong to their owners. This project
+is not affiliated with or endorsed by any of them.

@@ -1,0 +1,39 @@
+services:
+  watchparty:
+    image: ghcr.io/kymanij10/watch-party:latest
+    # To build it yourself from a copy of the repository, use this instead of the line above:
+    # build: .
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+      # Behind a reverse proxy on the same machine, use this instead:
+      # - "127.0.0.1:8787:8787"
+    env_file: .env
+    environment:
+      # Fixed inside the container; change the left side of "ports" to move the port.
+      PORT: "8787"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      HLS_DIR: /hls
+    volumes:
+      - data:/data
+      # Video being played right now. Holds up to 1 h of live TV or about 15 min of a film:
+      # allow 5 GB, or 10 GB if you play very high-bitrate remuxes.
+      - hls:/hls
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+    # --- Intel/AMD GPU (VIDEO_ENCODER=h264_vaapi). Also uncomment the driver in the Dockerfile.
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # group_add:
+    #   - "992"   # your host's number, from: stat -c %g /dev/dri/renderD128
+
+    # --- NVIDIA GPU (VIDEO_ENCODER=h264_nvenc). Needs nvidia-container-toolkit on the host.
+    # gpus: all
+
+volumes:
+  data:
+  hls:
